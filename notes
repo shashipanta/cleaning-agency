@@ -1,0 +1,17 @@
+# Create next.js project
+npx create-next-app@latest cleaning-agency --typescript --tailwind --eslint
+cd cleaning-agency
+
+# Install dependencies
+# Prisma + DB client
+npm install @prisma/client
+npm install -D prisma
+
+# Auth
+npm install next-auth
+
+# shadcn/ui components
+npx shadcn@latest init
+
+# docker container for postgres
+docker run --name cleaning-db -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=cleaning -p 5432:5432 -d postgres:16

@@ -1,0 +1,109 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                String    @id @default(cuid())
+  email             String    @unique
+  emailVerified     DateTime?
+  password          String
+  name              String?
+  role              Role      @default(CLIENT)
+  cleaners          Cleaner?
+  bookings          Booking[] @relation("ClientBookings")
+
+  accounts          Account[]
+  session           Session[]
+
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+}
+
+model Account {
+  userId              String
+  type                String
+  provider            String
+  providerAccountId   String
+  refresh_token       String?
+  access_token        String?
+  expires_at          Int?
+  token_type          String?
+  scope               String?
+  id_token            String?
+  session_state       String?
+  user                User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@id([provider, providerAccountId])
+}
+
+model Session {
+  id              Int     @id @default(autoincrement())
+  sessionToken    String  @unique
+  userId          String
+  user            User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+}
+
+model Cleaner {
+  id           String    @id @default(cuid())
+  userId       String    @unique
+  user         User      @relation(fields: [userId], references: [id])
+  availability Boolean   @default(true)
+
+  bookings     Booking[] @relation("CleanerBookings")
+
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+}
+
+model Service {
+  id           String    @id @default(cuid())
+  name         String
+  category     String
+  rate         String
+  active       Boolean   @default(true)
+  bookings     Booking[]
+
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+}
+
+model Booking {
+  id           String         @id @default(cuid())
+  clientId     String
+  client       User           @relation("ClientBookings", fields: [clientId], references: [id])
+
+  cleanerId    String?
+  cleaner      Cleaner?       @relation("CleanerBookings", fields: [cleanerId], references: [id])
+
+  serviceId    String
+  service      Service        @relation(fields: [serviceId], references: [id])
+
+  status       BookingStatus  @default(PENDING)
+  startTime    DateTime
+  endTime      DateTime?
+  createdAt    DateTime       @default(now())
+}
+
+enum Role {
+  ADMIN
+  CLIENT
+  CLEANER
+}
+
+enum BookingStatus {
+  PENDING
+  ONGOING
+  COMPLETED
+  CANCELLED
+}
